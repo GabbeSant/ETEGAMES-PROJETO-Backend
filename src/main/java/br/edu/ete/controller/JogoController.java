@@ -39,6 +39,4 @@ public class JogoController {
         service.excluir(id);
         return ResponseEntity.noContent().build();
     }
-    // TODO: PUT e DELETE.
-
 }

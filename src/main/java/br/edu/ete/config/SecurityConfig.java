@@ -4,6 +4,8 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -71,9 +73,10 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http.csrf(csrf -> csrf.disable())
 
-                // NOVO: permite os frames do console H2
+        return http
+                .csrf(csrf -> csrf.disable())
+
                 .headers(headers -> headers
                         .frameOptions(frame -> frame.sameOrigin()))
 
@@ -81,14 +84,36 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
+
+                        // Permite o tratamento de erros do Spring
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        // Login e console H2
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/jogos", "/api/jogos/**", "/api/categorias").permitAll()
-                        .requestMatchers("/api/jogos", "/api/jogos/**", "/api/categorias/**").hasAuthority("SCOPE_admin")
-                        .requestMatchers("/api/carteira/**", "/api/compras/**", "/api/biblioteca/**").hasAuthority("SCOPE_user")
+
+                        // Consultas publicas
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/jogos",
+                                "/api/jogos/**",
+                                "/api/categorias").permitAll()
+
+                        // Operacoes do administrador
+                        .requestMatchers(
+                                "/api/jogos",
+                                "/api/jogos/**",
+                                "/api/categorias/**").hasAuthority("SCOPE_admin")
+
+                        // Operacoes do jogador
+                        .requestMatchers(
+                                "/api/carteira/**",
+                                "/api/compras/**",
+                                "/api/biblioteca/**").hasAuthority("SCOPE_user")
+
                         .anyRequest().denyAll())
 
                 .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+
                 .build();
     }
 }
