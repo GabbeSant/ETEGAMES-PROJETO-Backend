@@ -26,3 +26,5 @@ Abra o pom.xml no IntelliJ e selecione JDK 21. No Windows: `mvnw.cmd clean test`
 - OAuth2 Resource Server valida JWT; nao e um servidor OAuth2 completo.
 - Esta base ainda nao implementa compras, depositos, biblioteca, cadastro de usuarios ou CRUD completo.
 - Antes de apresentar: executar testes e validar manualmente os endpoints. O CI so executa depois de publicar no GitHub.
+Seco Seco
+Feito pela resenha e pelo aprendizado.
